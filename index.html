@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Analytics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.1.1/dist/chartjs-chart-financial.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="#D35400"/>
+                    <path d="M8 24V12L16 6L24 12V24H18V18H14V24H8Z" fill="white"/>
+                </svg>
+                <span class="logo-text">PropertyView</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-dropdown">
+                <span class="user-name">Serag</span>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                    <path d="M3 4.5L6 7.5L9 4.5"/>
+                </svg>
+            </div>
+            <button class="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="dashboard">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="1" y="1" width="6" height="6" rx="1"/>
+                <rect x="9" y="1" width="6" height="6" rx="1"/>
+                <rect x="1" y="9" width="6" height="6" rx="1"/>
+                <rect x="9" y="9" width="6" height="6" rx="1"/>
+            </svg>
+            Home Page
+        </button>
+        <button class="nav-tab" data-tab="project">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M2 3h12v10H2V3zm1 1v8h10V4H3z"/>
+            </svg>
+            Project Data
+        </button>
+        <button class="nav-tab" data-tab="inventory">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 1L1 5v6l7 4 7-4V5L8 1z"/>
+            </svg>
+            Inv Status
+        </button>
+        <button class="nav-tab highlight" data-tab="sales">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M2 14V6l3-2v10H2zm4.5 0V3l3-2v13h-3zm4.5 0V4l3-2v12h-3z"/>
+            </svg>
+            Sales Progress
+        </button>
+        <button class="nav-tab" data-tab="delivery">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M1 3h10v2H1V3zm0 4h14v2H1V7zm0 4h8v2H1v-2z"/>
+            </svg>
+            Delivery Plan
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Tab -->
+        <section id="dashboard-tab" class="tab-content active">
+            <!-- Filters Section -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <label>Project</label>
+                    <div class="filter-controls">
+                        <select id="projectFilter" class="filter-select">
+                            <option value="">(-)</option>
+                        </select>
+                        <button class="filter-btn" onclick="selectAllFilter('project')">All</button>
+                        <button class="filter-btn" onclick="clearFilter('project')">None</button>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label>Type</label>
+                    <div class="filter-controls">
+                        <select id="typeFilter" class="filter-select">
+                            <option value="">(-)</option>
+                        </select>
+                        <button class="filter-btn" onclick="selectAllFilter('type')">All</button>
+                        <button class="filter-btn" onclick="clearFilter('type')">None</button>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label>Status</label>
+                    <div class="filter-controls">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">(-)</option>
+                        </select>
+                        <button class="filter-btn" onclick="selectAllFilter('status')">All</button>
+                        <button class="filter-btn" onclick="clearFilter('status')">None</button>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label>Area</label>
+                    <div class="filter-controls">
+                        <select id="areaFilter" class="filter-select">
+                            <option value="">(-)</option>
+                        </select>
+                        <button class="filter-btn" onclick="selectAllFilter('area')">All</button>
+                        <button class="filter-btn" onclick="clearFilter('area')">None</button>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label>City</label>
+                    <div class="filter-controls">
+                        <select id="cityFilter" class="filter-select">
+                            <option value="">(-)</option>
+                        </select>
+                        <button class="filter-btn" onclick="selectAllFilter('city')">All</button>
+                        <button class="filter-btn" onclick="clearFilter('city')">None</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-section">
+                <div class="kpi-card total">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Total Inventory</span>
+                        <span class="kpi-badge">!</span>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Total Units:</span>
+                            <span class="kpi-value" id="totalUnits">799</span>
+                        </div>
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Total Sales Value:</span>
+                            <span class="kpi-value" id="totalSalesValue">10,911,068,984</span>
+                        </div>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Avg. Interest-Free Price:</span>
+                            <span class="kpi-value" id="avgInterestFree">17,393,964</span>
+                        </div>
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Avg. PSM:</span>
+                            <span class="kpi-value" id="avgPSM">64,236</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card sold">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Sold Units</span>
+                        <span class="kpi-check">✓</span>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Total Units:</span>
+                            <span class="kpi-value" id="soldUnits">387</span>
+                        </div>
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Total Sales Value:</span>
+                            <span class="kpi-value" id="soldSalesValue">2,774,139,200</span>
+                        </div>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Avg. Interest-Free Price:</span>
+                            <span class="kpi-value" id="soldAvgPrice">15,028,555</span>
+                        </div>
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Avg. PSM:</span>
+                            <span class="kpi-value" id="soldAvgPSM">53,204</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card unsold">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Unsold Units</span>
+                        <span class="kpi-info">ⓘ</span>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Total Units:</span>
+                            <span class="kpi-value" id="unsoldUnits">412</span>
+                        </div>
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Total Sales Value:</span>
+                            <span class="kpi-value" id="unsoldSalesValue">8,136,929,784</span>
+                        </div>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Avg. Interest-Free Price:</span>
+                            <span class="kpi-value" id="unsoldAvgPrice">19,615,841</span>
+                        </div>
+                        <div class="kpi-metric">
+                            <span class="kpi-label">Avg. PSM:</span>
+                            <span class="kpi-value" id="unsoldAvgPSM">74,599</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Inventory Status</h3>
+                        <div class="chart-actions">
+                            <button class="action-btn">⬇</button>
+                            <button class="action-btn">⛶</button>
+                        </div>
+                    </div>
+                    <div class="chart-container donut-container">
+                        <canvas id="inventoryStatusChart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="inventoryLegend"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Unit Model</h3>
+                        <div class="chart-actions">
+                            <button class="action-btn">⬇</button>
+                            <button class="action-btn">⛶</button>
+                        </div>
+                    </div>
+                    <div class="chart-container donut-container">
+                        <canvas id="unitModelChart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="unitModelLegend"></div>
+                </div>
+            </div>
+
+            <!-- Contract Payment Plan Chart -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Contract Payment Plan</h3>
+                    <div class="chart-actions">
+                        <button class="action-btn">⬇</button>
+                        <button class="action-btn">⛶</button>
+                    </div>
+                </div>
+                <div class="chart-container bar-container">
+                    <canvas id="contractPaymentChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Quarterly Sales Trend -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Quarterly Sales Trend</h3>
+                    <div class="chart-controls">
+                        <select class="date-select">
+                            <option>Q1 2025</option>
+                            <option>Q2 2025</option>
+                            <option>Q3 2025</option>
+                            <option>Q4 2025</option>
+                        </select>
+                        <span>to</span>
+                        <select class="date-select">
+                            <option>Q4 2025</option>
+                            <option>Q3 2025</option>
+                            <option>Q2 2025</option>
+                            <option>Q1 2025</option>
+                        </select>
+                        <button class="apply-btn">Apply</button>
+                        <button class="clear-btn">Clear</button>
+                    </div>
+                    <div class="chart-actions">
+                        <button class="action-btn">⬇</button>
+                        <button class="action-btn">⛶</button>
+                    </div>
+                </div>
+                <div class="legend-inline">
+                    <span class="legend-item"><span class="legend-color" style="background: #D35400"></span> Sales Value</span>
+                </div>
+                <div class="chart-container line-container">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+                <div class="time-toggle">
+                    <button class="toggle-btn">Monthly</button>
+                    <button class="toggle-btn active">Quarterly</button>
+                    <button class="toggle-btn">Annually</button>
+                </div>
+            </div>
+
+            <!-- Delivery Progress Chart -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Delivery Progress Chart</h3>
+                    <div class="chart-controls">
+                        <select class="date-select">
+                            <option>Q1 2025</option>
+                        </select>
+                        <span>to</span>
+                        <select class="date-select">
+                            <option>Q1 2030</option>
+                        </select>
+                        <button class="apply-btn">Apply</button>
+                        <button class="clear-btn">Clear</button>
+                    </div>
+                    <div class="chart-actions">
+                        <button class="action-btn">⬇</button>
+                        <button class="action-btn">⛶</button>
+                    </div>
+                </div>
+                <div class="legend-inline">
+                    <span class="legend-item"><span class="legend-color" style="background: #D35400"></span> Number of Deliveries</span>
+                </div>
+                <div class="chart-container line-container">
+                    <canvas id="deliveryProgressChart"></canvas>
+                </div>
+                <div class="time-toggle">
+                    <button class="toggle-btn">Monthly</button>
+                    <button class="toggle-btn active">Quarterly</button>
+                    <button class="toggle-btn">Annually</button>
+                </div>
+            </div>
+
+            <!-- Delivery Timing Compliance -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Delivery Timing Compliance</h3>
+                    <div class="chart-actions">
+                        <button class="action-btn">⬇</button>
+                        <button class="action-btn">⛶</button>
+                    </div>
+                </div>
+                <div class="chart-container donut-container">
+                    <canvas id="deliveryComplianceChart"></canvas>
+                </div>
+                <div class="compliance-legend">
+                    <span class="legend-item"><span class="legend-dot green"></span> On Time (244)</span>
+                    <span class="legend-item"><span class="legend-dot red"></span> Delayed (137)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Unit Metrics Tab (Candlestick Charts) -->
+        <section id="sales-tab" class="tab-content">
+            <div class="metrics-header">
+                <h2>Unit Metrics Overview</h2>
+                <div class="compliance-summary">
+                    <span class="legend-item"><span class="legend-dot green"></span> On Time (244)</span>
+                    <span class="legend-item"><span class="legend-dot red"></span> Delayed (137)</span>
+                </div>
+            </div>
+
+            <!-- Unit Price Range Candlestick -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Unit Price Range (Interest-Free)</h3>
+                    <div class="chart-actions">
+                        <button class="action-btn">⬇</button>
+                        <button class="action-btn">⛶</button>
+                    </div>
+                </div>
+                <div class="stats-box">
+                    <div class="stat-item">
+                        <span class="stat-label">Min:</span>
+                        <span class="stat-value">10,258,707</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg:</span>
+                        <span class="stat-value">22,134,931</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Max:</span>
+                        <span class="stat-value">47,564,000</span>
+                    </div>
+                </div>
+                <div class="chart-container candlestick-container">
+                    <canvas id="priceRangeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- PSM Range Candlestick -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Price per Square Meter (PSM) Range</h3>
+                    <div class="chart-actions">
+                        <button class="action-btn">⬇</button>
+                        <button class="action-btn">⛶</button>
+                    </div>
+                </div>
+                <div class="stats-box">
+                    <div class="stat-item">
+                        <span class="stat-label">Min:</span>
+                        <span class="stat-value">58,179</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg:</span>
+                        <span class="stat-value">61,775</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Max:</span>
+                        <span class="stat-value">66,419</span>
+                    </div>
+                </div>
+                <div class="chart-container candlestick-container">
+                    <canvas id="psmRangeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Sellable Area Range -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Sellable Area Range (sqm)</h3>
+                    <div class="chart-actions">
+                        <button class="action-btn">⬇</button>
+                        <button class="action-btn">⛶</button>
+                    </div>
+                </div>
+                <div class="chart-container candlestick-container">
+                    <canvas id="areaRangeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Unit Details Export -->
+            <div class="export-section">
+                <h3>Unit Details</h3>
+                <button class="export-btn" onclick="toggleUnitDetails()">
+                    <span>Show Details</span>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                        <path d="M3 4.5L6 7.5L9 4.5"/>
+                    </svg>
+                </button>
+                <button class="export-btn primary">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 1v10M4 7l4 4 4-4M2 14h12"/>
+                    </svg>
+                    Export
+                </button>
+            </div>
+        </section>
+
+        <!-- Pivot Tables Tab -->
+        <section id="inventory-tab" class="tab-content">
+            <div class="pivot-section">
+                <h2>Unit Model Analysis</h2>
+                
+                <!-- View Tabs -->
+                <div class="view-tabs">
+                    <button class="view-tab">All</button>
+                    <button class="view-tab active">Main View</button>
+                    <button class="view-tab">Secondary Views</button>
+                    <button class="view-tab highlight">North Breeze</button>
+                    <button class="view-tab highlight">Corners</button>
+                    <button class="view-tab">Accessibility</button>
+                    <button class="view-tab">Special Premiums</button>
+                    <button class="view-tab">Special D</button>
+                </div>
+
+                <!-- Pivot Table 1 -->
+                <div class="pivot-table-container">
+                    <table class="pivot-table" id="unitModelTable">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">UNIT MODEL</th>
+                                <th colspan="2">TOTAL UNITS</th>
+                                <th colspan="2">UNRELEASED UNITS</th>
+                                <th colspan="2">RELEASED UNITS</th>
+                                <th colspan="2">CURRENT STATUS</th>
+                                <th colspan="2" class="highlight-header">SALES PERFORMANCE</th>
+                            </tr>
+                            <tr>
+                                <th>ALL</th>
+                                <th>BREAKDOWN</th>
+                                <th>UNRELEASED</th>
+                                <th>UNRELEASED %</th>
+                                <th>RELEASED</th>
+                                <th>RELEASED %</th>
+                                <th>AVAILABLE</th>
+                                <th>SOLD/BOOKED</th>
+                                <th class="highlight-header">SALES % FROM RELEASED</th>
+                                <th class="highlight-header">SALES % FROM TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unitModelTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                        <tfoot id="unitModelTableFooter">
+                            <!-- Totals will be populated by JavaScript -->
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Pivot Table 2 - Project Performance -->
+                <h2 class="section-title">Project Performance Summary</h2>
+                <div class="pivot-table-container">
+                    <table class="pivot-table" id="projectPerformanceTable">
+                        <thead>
+                            <tr>
+                                <th>PROJECT</th>
+                                <th>TOTAL UNITS</th>
+                                <th>SOLD UNITS</th>
+                                <th>REVENUE</th>
+                                <th>AVG PRICE</th>
+                                <th>COMPLETION RATE</th>
+                                <th class="highlight-header">STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projectPerformanceBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Navigation (Mobile Style) -->
+    <footer class="footer-nav">
+        <div class="footer-logo">
+            <div class="logo-ring">
+                <svg width="60" height="60" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="28" fill="none" stroke="#e74c3c" stroke-width="4" stroke-dasharray="44 132"/>
+                    <circle cx="30" cy="30" r="28" fill="none" stroke="#27ae60" stroke-width="4" stroke-dasharray="88 88" stroke-dashoffset="-44"/>
+                    <circle cx="30" cy="30" r="28" fill="none" stroke="#3498db" stroke-width="4" stroke-dasharray="44 132" stroke-dashoffset="-132"/>
+                </svg>
+            </div>
+        </div>
+    </footer>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
